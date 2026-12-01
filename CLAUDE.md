@@ -597,7 +597,7 @@ Today, Schedule, Resources (no one holds it right now, the role still exists). R
 - **Export LinkedIn list** (19 Nov 2026, Tengku: "why is it so hard to find"): primary button first in the Fund / Credit / BDC tab toolbars,
   opens `linkedHelperModal(null, lane)` (`hq/linkedhelper.js`; also on Today → Daily 3). Plain `profile_url` CSV for Linked Helper or Prosp.
   Prosp-style table (Tengku sent a Prosp screenshot): select-all + row ticks, "N selected", Person / Company / Location / Hook / Status;
-  views Not contacted / Already contacted / All; exported (`lh_exports`) and Prosp (`outreach_enrollments`) rows show who + when and are locked.
+  views Not contacted / Already contacted / All; exported (`lh_export_log`) and Prosp (`outreach_enrollments`) rows show who + when (re-exportable).
   **CSV = Tengku's Prosp format** (21 Nov 2026): `name,email,phoneNumber,headline,jobTitle,location,company,websiteUrl,linkedin_url,Custom Column`
   (`CSV_HEAD`); hook → Custom Column; email only when checked valid; funds: company = `firmOf()` (no "Fund II, L.P.", feeder, strategy
   words), headline = cleaned LinkedIn headline (`cleanHeadline`: no Form D labels, places, cut-off text), jobTitle = its role. Test
@@ -654,7 +654,11 @@ Today, Schedule, Resources (no one holds it right now, the role still exists). R
   custom-variables plug-in (off by default = `profile_url` only). Only people with a LinkedIn profile, not wrong / left / sponsor.
 - Linked Helper's own "LH CSV" is checksum-locked (edited/added columns = rejected), so we never write it; it's the format the
   results import will READ later (match on linkedin_url → `lh_exports.status` / `replied_at`, reply rate per version).
-- `lh_exports` = one row per company (unique kind+key): never exported twice; also skips `outreach_enrollments` (Prosp).
+- Exports log to `lh_export_log` (one row per export, no unique key; `lh_exports` is the old once-only table, unused). **Re-exports allowed**
+  (2 Dec 2026, a teammate couldn't re-export a lead): contacted rows stay tickable, Status shows "Exported N× · last X · date" and "in Prosp".
+  CSV after `name`: `firstName,lastName` (`nameParts`), after Custom Column the signal columns (`signalCols`): signal, fundName, raised,
+  target, firstSale, fundStage, strategy, maturity, debt, revenue, industry (blank where a lane lacks it; Custom Column falls back to `signal`).
+  Migration `supabase/2026-12-02-lh-export-log.sql`.
 
 ## Post formats, format tests, breakdowns (11 Oct 2026; `hq/formats.js`, `hq/formattest.js`, `supabase/2026-10-11-post-formats.sql`)
 - `post_formats`: our names mapped to what LinkedIn shows (`linkedin_type`) + page shape for documents. **Presentation = landscape
