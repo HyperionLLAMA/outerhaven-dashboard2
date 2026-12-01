@@ -656,7 +656,7 @@ Today, Schedule, Resources (no one holds it right now, the role still exists). R
   results import will READ later (match on linkedin_url → `lh_exports.status` / `replied_at`, reply rate per version).
 - Exports log to `lh_export_log` (one row per export, no unique key; `lh_exports` is the old once-only table, unused). **Re-exports allowed**
   (2 Dec 2026, a teammate couldn't re-export a lead): contacted rows stay tickable, Status shows "Exported N× · last X · date" and "in Prosp".
-  CSV after `name`: `firstName,lastName` (`nameParts`), after Custom Column the signal columns (`signalCols`): signal, fundName, raised,
+  CSV: Tengku's 10 Prosp columns unchanged first, then `firstName,lastName` (`nameParts`) and the signal columns (`signalCols`): signal, fundName, raised,
   target, firstSale, fundStage, strategy, maturity, debt, revenue, industry (blank where a lane lacks it; Custom Column falls back to `signal`).
   Migration `supabase/2026-12-02-lh-export-log.sql`.
 

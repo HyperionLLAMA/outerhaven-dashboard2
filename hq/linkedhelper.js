@@ -44,10 +44,10 @@ const statusOf = d => !d ? '<span class="muted">Not contacted</span>'
   : d.via === 'Prosp' ? `In Prosp · ${day(d.at)}` : `Exported${d.n > 1 ? ` ${d.n}×` : ''} · last ${esc(d.sender || '')} · ${day(d.at)}${d.version ? ` · ${d.version}` : ''}${d.prosp ? ' · in Prosp' : ''}`;
 
 const csvCell = v => { const t = String(v ?? ''); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
-// Tengku's format (21 Nov 2026, from a Prosp export "Founder_Funds_Prosp1_.csv"), with firstName / lastName after name and the signal
-// columns after Custom Column (2 Dec 2026: "more info on signals for personalisation"). Blank where a lane has no such fact.
-export const CSV_HEAD = ['name', 'firstName', 'lastName', 'email', 'phoneNumber', 'headline', 'jobTitle', 'location', 'company', 'websiteUrl', 'linkedin_url', 'Custom Column',
-  'signal', 'fundName', 'raised', 'target', 'firstSale', 'fundStage', 'strategy', 'maturity', 'debt', 'revenue', 'industry'];
+// Tengku's format (21 Nov 2026, from a Prosp export "Founder_Funds_Prosp1_.csv"), unchanged; firstName / lastName and the signal
+// columns are added after Custom Column (2 Dec 2026: "more info on signals for personalisation"). Blank where a lane has no such fact.
+export const CSV_HEAD = ['name', 'email', 'phoneNumber', 'headline', 'jobTitle', 'location', 'company', 'websiteUrl', 'linkedin_url', 'Custom Column',
+  'firstName', 'lastName', 'signal', 'fundName', 'raised', 'target', 'firstSale', 'fundStage', 'strategy', 'maturity', 'debt', 'revenue', 'industry'];
 // Strategy words at the end of a fund name aren't the firm ("82VS QP Seed", "Mitra Diversified", "Event Capital Strategies").
 const STRAT = /(?:\s+(?:qp|gp|seed|founding|opportunit(?:y|ies)|zone|diversified|sustainable|infrastructure|strategies|strategy|opportunistic|growth|income|credit|select|emerging|early|stage))+$/i;
 // All-caps names to Title Case, but leave short acronyms and anything with a digit ("IMB", "82VS").
@@ -107,7 +107,7 @@ export function toCsv(list) {
     const head = fund ? cleanHeadline(x.p.title, co) : '', job = fund ? roleIn(head) : x.p.title || '';
     const email = x.p.email && x.p.email_status === 'valid' ? x.p.email : '';   // only checked mailboxes
     const [first, last] = nameParts(x.p.name), sig = signalCols(x);
-    return [x.p.name, first, last, email, '', fund ? head : job ? `${job} at ${co}` : '', job, place(x.loc), co, x.site || '', x.p.linkedin, x.hook || sig.signal,
+    return [x.p.name, email, '', fund ? head : job ? `${job} at ${co}` : '', job, place(x.loc), co, x.site || '', x.p.linkedin, x.hook || sig.signal, first, last,
       ...CSV_HEAD.slice(12).map(k => sig[k])].map(csvCell).join(',');
   };
   return [CSV_HEAD.join(','), ...list.map(line)].join('\n') + '\n';
